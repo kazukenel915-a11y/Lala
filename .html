@@ -1,0 +1,160 @@
+```html
+<!DOCTYPE html>
+<html>
+<head>
+<title>Fireworks</title>
+
+<style>
+body{
+  margin:0;
+  overflow:hidden;
+  background:black;
+  font-family:Arial, sans-serif;
+}
+
+canvas{
+  display:block;
+}
+
+.word{
+  position:absolute;
+  color:white;
+  font-size:55px;
+  font-weight:bold;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+  animation:fade 2s forwards;
+}
+
+@keyframes fade{
+  0%{opacity:1; transform:translate(-50%,-50%) scale(0.6);}
+  100%{opacity:0; transform:translate(-50%,-50%) scale(1.6);}
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="canvas"></canvas>
+
+<script>
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let rockets = [];
+let particles = [];
+
+let lastWordTime = 0;
+
+/* launch many rockets */
+function launchRocket(){
+  rockets.push({
+    x:Math.random()*canvas.width,
+    y:canvas.height,
+    speed:6 + Math.random()*3
+  });
+}
+
+/* heart formula */
+function heartShape(t){
+  return {
+    x:16*Math.pow(Math.sin(t),3),
+    y:-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))
+  };
+}
+
+/* explosion */
+function explode(x,y){
+
+  for(let i=0;i<700;i++){
+
+    let t = Math.random()*Math.PI*2;
+    let heart = heartShape(t);
+
+    particles.push({
+      x:x,
+      y:y,
+      vx:heart.x*0.4 + (Math.random()-0.5)*2,
+      vy:heart.y*0.4 + (Math.random()-0.5)*2,
+      life:100
+    });
+
+  }
+
+  /* show word every 2 seconds */
+  if(Date.now() - lastWordTime > 2000){
+
+    const text = document.createElement("div");
+    text.className="word";
+    text.innerText="MISS YOU BABYCAKES";
+
+    text.style.left = x + "px";
+    text.style.top = y + "px";
+
+    document.body.appendChild(text);
+
+    setTimeout(()=>{
+      text.remove();
+    },2000);
+
+    lastWordTime = Date.now();
+  }
+
+}
+
+/* animation loop */
+function animate(){
+
+  ctx.fillStyle="rgba(0,0,0,0.25)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  rockets.forEach((r,i)=>{
+
+    r.y -= r.speed;
+
+    ctx.fillStyle="white";
+    ctx.fillRect(r.x,r.y,3,10);
+
+    if(r.y < canvas.height*(0.3 + Math.random()*0.3)){
+      explode(r.x,r.y);
+      rockets.splice(i,1);
+    }
+
+  });
+
+  particles.forEach((p,i)=>{
+
+    p.x += p.vx;
+    p.y += p.vy;
+
+    p.vy += 0.02;
+
+    p.life--;
+
+    ctx.fillStyle="hsl("+Math.random()*360+",100%,60%)";
+    ctx.fillRect(p.x,p.y,2,2);
+
+    if(p.life <= 0){
+      particles.splice(i,1);
+    }
+
+  });
+
+  requestAnimationFrame(animate);
+
+}
+
+/* lots of fireworks */
+setInterval(launchRocket,300);
+
+animate();
+
+</script>
+
+</body>
+</html>
+```
